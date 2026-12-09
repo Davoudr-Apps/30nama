@@ -86,7 +86,7 @@
       b.onclick = function () { rail.go(m); };
       b.onfocus2 = function () { rail.pill.style.transform = 'translateY(' + b._y + 'px)'; };
       // pointer: hovering an icon expands the menu on that item (clicks on the page never reach the collapsed menu)
-      b.onmouseenter = function () { if (!rail.open) rail.enter(); N.nav.focus(b, true); };
+      b.onmouseenter = function () { if (rail.hushed()) return; if (!rail.open) rail.enter(); N.nav.focus(b, true); };
       b.onnav = function (dir) {
         if (dir === 'up') return rail.items[i - 1] || true;
         if (dir === 'down') return rail.items[i + 1] || true;
@@ -122,6 +122,13 @@
     void rail.pill.offsetWidth; rail.pill.style.transition = '';
     N.nav.focus(t, true); t.onfocus2();
   };
+  // after Back closes the menu, the pointer still resting on it (Magic Remote hand jitter) must not reopen it:
+  // hovering opens it again only once the pointer has really moved away (or the cursor was hidden)
+  var hush = null, px = 0, py = 0;
+  document.addEventListener('mousemove', function (e) { px = e.clientX; py = e.clientY; if (hush && Math.abs(px - hush.x) + Math.abs(py - hush.y) > 80) hush = null; });
+  document.addEventListener('cursorStateChange', function (e) { if (!(e.detail && e.detail.visibility)) hush = null; });
+  rail.hushed = function () { return !!hush; };
+  rail.backClose = function () { var u = document.elementFromPoint(px, py); hush = u && u.closest && u.closest('#rail .ri') ? { x: px, y: py } : null; N.nav.backEat = true; rail.close(true); };
   rail.isRail = function (e) { return !!e && e.classList && e.classList.contains('ri'); };
   rail.close = function (restore) {
     if (!rail.open) return;
@@ -223,7 +230,7 @@
   N.onBack = function () {
     if (modal) { N.closeModal(true); return; }
     if (N.player.open) { N.player.askExit(); return; }
-    if (rail.open) { rail.close(true); return; } // Back on the menu: collapse it and return to the content
+    if (rail.open) { rail.backClose(); return; } // Back on the menu: collapse it and return to the content (nothing else in that press)
     if (current && current.back && current.back()) return;
     if (stack.length > 1) { stack.pop(); render(stack[stack.length - 1]); return; }
     var top = stack[stack.length - 1];

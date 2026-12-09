@@ -144,7 +144,7 @@ body.playing #rail,#rail.gone{display:none}
 .ri .ico{position:absolute;inset-inline-start:40px;top:12px;width:40px;height:40px;stroke-width:1.5}
 .ri .lb{position:absolute;inset-inline-start:104px;top:0;line-height:64px;font-size:var(--t-body-l);font-weight:600;white-space:nowrap;opacity:0;transform:translateX(calc(var(--dir) * -12px));transition:opacity 240ms var(--e-out),transform 240ms var(--e-out)}
 #rail.open .ri .lb{opacity:1;transform:none}
-#rail:not(.open) .ri{width:120px}
+#rail:not(.open) .ri{width:100px} /* collapsed hit column ends at the visible menu edge (the base is 20px + 80px): keeps a safe gap to the hero's start arrow */
 #rail:not(.open) .ri .lb{pointer-events:none;visibility:hidden} /* hidden labels must not catch the pointer over the page */ /* collapsed: only the icon column takes clicks */
 .ri.cur{color:var(--text-1)}
 .ri.cur::before{content:"";position:absolute;inset-inline-start:27px;top:28px;width:6px;height:8px;border-radius:3px;background:var(--accent)}
@@ -292,9 +292,9 @@ html[lang=fa] .bb-plot,html[lang=fa] .d-plot{line-height:1.7}
 .hero-ui .dots i::after{content:"";position:absolute;left:0;top:0;width:100%;height:100%;border-radius:6px;background:var(--accent);opacity:0;transition:opacity var(--d-move) var(--e-out)}
 .hero-ui .dots i.on{width:40px}
 .hero-ui .dots i.on::after{opacity:1}
-.chev{position:absolute;top:350px;width:56px;height:56px;border-radius:50%;background:rgba(18,20,28,.55);box-shadow:var(--hair);opacity:.55;transition:transform var(--d-focus) var(--e-out),opacity 200ms var(--e-out)}
-.chev::before{content:"";position:absolute;left:19px;top:19px;width:18px;height:18px;box-sizing:border-box;border-top:5px solid #fff;border-right:5px solid #fff}
-.chev.prev{inset-inline-start:122px}
+.chev{position:absolute;top:354px;width:48px;height:48px;border-radius:50%;background:rgba(18,20,28,.55);box-shadow:var(--hair);opacity:.55;transition:transform var(--d-focus) var(--e-out),opacity 200ms var(--e-out)}
+.chev::before{content:"";position:absolute;left:15px;top:15px;width:18px;height:18px;box-sizing:border-box;border-top:5px solid #fff;border-right:5px solid #fff}
+.chev.prev{inset-inline-start:132px} /* 32px clear of the collapsed menu's hit column (ends at 100px), so aiming at it never opens the menu */
 .chev.next{inset-inline-end:40px}
 .chev.prev::before{transform:translateX(5px) rotate(-135deg)}
 .chev.next::before{transform:translateX(-5px) rotate(45deg)}

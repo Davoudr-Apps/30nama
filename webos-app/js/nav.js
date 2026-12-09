@@ -90,6 +90,9 @@
   nav.pushHandler = function (fn) { nav.handlers.push(fn); };
   nav.popHandler = function (fn) { var i = nav.handlers.indexOf(fn); if (i >= 0) nav.handlers.splice(i, 1); };
 
+  nav.backEat = false;
+  document.addEventListener('keyup', function (e) { var k = e.keyCode; if (k === K.BACK || k === K.TIZEN_BACK || k === K.ESC) nav.backEat = false; });
+
   function isInput() { var a = document.activeElement; return a && a.tagName === 'INPUT'; }
 
   // key-repeat detection: halves move durations and defers heavy swaps (stage / billboard)
@@ -112,6 +115,8 @@
   document.addEventListener('keydown', function (e) {
     var k = e.keyCode;
     if (nav.locked && k !== K.BACK && k !== K.TIZEN_BACK && k !== K.ESC) { e.preventDefault(); return; }
+    // a Back press that closed the side menu ends there: its auto-repeats (Back held a moment) must not go on to the exit prompt
+    if (nav.backEat && (k === K.BACK || k === K.TIZEN_BACK || k === K.ESC)) { if (e.repeat) { e.preventDefault(); return; } nav.backEat = false; }
     trackRepeat(e);
     for (var i = nav.handlers.length - 1; i >= 0; i--) {
       if (nav.handlers[i](e) === true) { e.preventDefault(); return; }
